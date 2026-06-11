@@ -1,0 +1,80 @@
+{
+  "_README": "VENDORED snapshot of the shared connection-type vocabulary (the stud sizes) from Data-Flow-Advisory/orchestrator @ feat/drift-gate, plus the new type this organ PROPOSES (marked `_proposed: true`). Conformance validates ports.json types against this file so the check is self-contained (no network in CI). The orchestrator ref was unreachable at build time (404) so the foundational scalars first proposed by organ-ci-runner-health are carried forward here unchanged; this organ ADDS `StrList`. All proposed types must be upstreamed into the canonical orchestrator types.json by the PR that lands them — see PR body. Two organ ports connect iff their `type` matches. See CONNECTORS.md.",
+  "version": 1,
+  "vendored_from": "Data-Flow-Advisory/orchestrator@feat/drift-gate:types.json",
+  "types": {
+    "TenantContext": {
+      "desc": "A resolved tenant: identity, branding, provenance bag.",
+      "schema": {"tenant_id": "int", "slug": "str", "brand": "object", "provenance": "object"},
+      "produced_by_eg": ["organ-tenant"], "consumed_by_eg": ["organ-branding", "organ-system-blueprint"]
+    },
+    "InterviewTranscript": {
+      "desc": "Ordered Q&A pairs from a discovery interview.",
+      "schema": {"interview_id": "int", "qa": "array<{question:str,answer:str,asked_at:str}>"},
+      "produced_by_eg": ["organ-claude-service"], "consumed_by_eg": ["organ-fact-extractor", "organ-process-flow"]
+    },
+    "Blueprint": {
+      "desc": "The system blueprint: modules + integrations + current/recommended state.",
+      "schema": {"modules": "array<{name:str,integrations:array,screen_concept:str}>", "integrations": "array<{name:str,purpose:str}>"},
+      "produced_by_eg": ["organ-system-blueprint"], "consumed_by_eg": ["organ-solutions-engine", "organ-react-flow-blueprint", "organ-pdf-report"]
+    },
+    "AccountState": {
+      "desc": "A fleet account's pacing/quota state (the pace + drift gates' input).",
+      "schema": {"utilization_pct": "number", "resets_at": "str", "tier_cap_4h": "int"},
+      "produced_by_eg": ["organ-account-health"], "consumed_by_eg": ["organ-pace-gate", "organ-drift-gate", "organ-burn-pacing"]
+    },
+    "ClaimVerdict": {
+      "desc": "Whether a worker may claim work now, and why (gate output).",
+      "schema": {"allow": "bool", "reason": "str"},
+      "produced_by_eg": ["organ-pace-gate", "organ-drift-gate", "organ-queue-admission"], "consumed_by_eg": ["organ-claim-router"]
+    },
+    "ConformanceVerdict": {
+      "desc": "Whether an organ/output conforms + groundedness (self_metric shape).",
+      "schema": {"conforms": "bool", "confidence": "number", "reasons": "array"},
+      "produced_by_eg": ["organ-readiness"], "consumed_by_eg": []
+    },
+
+    "Bool": {
+      "_proposed": true,
+      "_proposed_by": "organ-ci-runner-health",
+      "desc": "PROPOSED foundational scalar: a JSON boolean. The vocabulary pins rich domain types but no primitives, so flat-scalar-output organs (the majority) cannot declare their output ports at all. Primitives are the most reusable studs of all. Used here for `silent`.",
+      "schema": "bool",
+      "produced_by_eg": ["organ-ci-runner-health", "organ-fleet-health"], "consumed_by_eg": []
+    },
+    "Int": {
+      "_proposed": true,
+      "_proposed_by": "organ-ci-runner-health",
+      "desc": "PROPOSED foundational scalar: a JSON integer (a count or whole-unit measure). Distinct from Number to keep counts honest vs. continuous measures. Used here for `window_seconds`.",
+      "schema": "int",
+      "produced_by_eg": ["organ-ci-runner-health", "organ-fleet-health"], "consumed_by_eg": []
+    },
+    "Number": {
+      "_proposed": true,
+      "_proposed_by": "organ-ci-runner-health",
+      "desc": "PROPOSED foundational scalar: a JSON number (int or float) — a continuous measure.",
+      "schema": "number",
+      "produced_by_eg": ["organ-ci-runner-health"], "consumed_by_eg": []
+    },
+    "Str": {
+      "_proposed": true,
+      "_proposed_by": "organ-ci-runner-health",
+      "desc": "PROPOSED foundational scalar: a JSON string (may be null where the organ contract allows). Used here for `reason_skipped` (nullable) and `recommendation`.",
+      "schema": "str",
+      "produced_by_eg": ["organ-ci-runner-health", "organ-fleet-health"], "consumed_by_eg": []
+    },
+    "Timestamp": {
+      "_proposed": true,
+      "_proposed_by": "organ-ci-runner-health",
+      "desc": "PROPOSED reusable scalar: an ISO-8601 datetime string (may be null). Semantically distinct from Str — it is a clock value, the standard reference-clock wire (many organs take `state.now`). Used here for the `now`/`last_created_at`/`last_completed_at` inputs and the `checked_at` output.",
+      "schema": "str",
+      "produced_by_eg": ["organ-ci-runner-health", "organ-fleet-health"], "consumed_by_eg": ["organ-ci-runner-health", "organ-fleet-health"]
+    },
+    "StrList": {
+      "_proposed": true,
+      "_proposed_by": "organ-fleet-health",
+      "desc": "PROPOSED foundational collection: a JSON array of strings. The vocabulary pins structured domain arrays (array<{...}>) and now scalars, but no plain list-of-strings stud — the common shape for an organ that emits a list of human-readable issue / reason / message lines. Precise (array<str>) so it connects only to other string-list ports, not arbitrary arrays. Used here for `issues`.",
+      "schema": "array<str>",
+      "produced_by_eg": ["organ-fleet-health"], "consumed_by_eg": []
+    }
+  }
+}

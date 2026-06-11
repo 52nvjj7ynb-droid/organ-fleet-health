@@ -1,0 +1,17 @@
+{
+  "_README": "Typed ports manifest for the fleet-health organ — the Lego stud (see CONNECTORS.md in the orchestrator). `name` is the literal wiring address: the key decide() reads under `state` (inputs) / writes under `output` (outputs). `type` is a name from the shared vocabulary `types.json`. Two ports connect iff their `type` matches.",
+  "organ": "organ-fleet-health",
+  "inputs": [
+    {"name": "last_created_at", "type": "Timestamp", "required": true},
+    {"name": "last_completed_at", "type": "Timestamp", "required": false},
+    {"name": "now", "type": "Timestamp", "required": false}
+  ],
+  "outputs": [
+    {"name": "issues", "type": "StrList"},
+    {"name": "silent", "type": "Bool"},
+    {"name": "reason_skipped", "type": "Str"},
+    {"name": "window_seconds", "type": "Int"},
+    {"name": "checked_at", "type": "Timestamp"},
+    {"name": "recommendation", "type": "Str"}
+  ]
+}

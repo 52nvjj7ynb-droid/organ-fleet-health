@@ -1,7 +1,8 @@
 name: conformance
 
 # Shadow-run the organ on its committed samples and report each verdict +
-# self_metric to the job summary — report only, no action.
+# self_metric to the job summary — report only, no action. Also validates the
+# typed-ports manifest (CONNECTORS.md "conformance gains a port check").
 
 on:
   push:
@@ -29,6 +30,12 @@ jobs:
           else
             echo "No samples/ directory found" >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Validate ports manifest
+        run: |
+          set -euo pipefail
+          echo "## Port-manifest conformance" >> "$GITHUB_STEP_SUMMARY"
+          out="$(python3 check_ports.py)"
+          printf '```\n%s\n```\n' "$out" >> "$GITHUB_STEP_SUMMARY"
       - name: Run tests
         run: |
           python -m pip install --quiet pytest
